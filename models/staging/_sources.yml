@@ -1,0 +1,16 @@
+﻿version: 2
+sources:
+  - name: dummyjson
+    description: Tienda simulada DummyJSON cargada por Airbyte (Full Refresh / Overwrite).
+    database: airbyte_curso
+    schema: main
+    tables:
+      - name: products
+      - name: carts
+      - name: users
+  - name: oxr
+    description: Open Exchange Rates base USD cargado por Airbyte (Incremental / Append).
+    database: airbyte_curso
+    schema: main
+    tables:
+      - name: open_exchange_rates

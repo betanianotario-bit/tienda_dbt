@@ -1,0 +1,42 @@
+﻿version: 2
+models:
+  - name: int_ventas_lineas
+    description: Carritos desanidados; un producto dentro de un carrito por fila.
+  - name: obt_ventas_linea
+    description: One Big Table de ventas. Grano un producto dentro de un carrito. Une DummyJSON con la cotizacion PYG de Open Exchange Rates.
+    data_tests:
+      - dbt_expectations.expect_compound_columns_to_be_unique:
+          arguments: {column_list: ['carrito_id', 'producto_id']}
+      - dbt_expectations.expect_column_pair_values_A_to_be_greater_than_B:
+          arguments: {column_A: total_usd, column_B: total_neto_usd, or_equal: true}
+    columns:
+      - name: linea_id
+        description: Clave de la linea, carrito_id-producto_id.
+        data_tests: [unique, not_null]
+      - name: producto_id
+        description: Producto vendido.
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('stg_dummyjson__products')", field: producto_id}
+      - name: cliente_id
+        description: Cliente duenio del carrito.
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('stg_dummyjson__users')", field: cliente_id}
+      - name: cantidad
+        description: Unidades del producto en el carrito.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: {min_value: 1, max_value: 100}
+      - name: descuento_pct
+        description: Porcentaje de descuento de la linea.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: {min_value: 0, max_value: 100}
+      - name: pyg_por_usd
+        description: Guaranies por dolar vigentes en la fecha de la linea.
+        data_tests: [not_null]
+      - name: total_neto_pyg
+        description: total_neto_usd por pyg_por_usd, redondeado.
+  - name: obt_cotizacion_diaria
+    description: Serie diaria de cotizaciones para graficar.

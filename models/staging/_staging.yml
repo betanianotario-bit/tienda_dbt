@@ -1,0 +1,50 @@
+﻿version: 2
+models:
+  - name: stg_dummyjson__products
+    description: Catalogo de DummyJSON limpio; un producto por fila.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments: {min_value: 150, max_value: 500}
+    columns:
+      - name: producto_id
+        description: Identificador del producto en DummyJSON.
+        data_tests: [unique, not_null]
+      - name: marca
+        description: Marca; "Sin marca" cuando la fuente la trae vacia.
+        data_tests: [not_null]
+  - name: stg_dummyjson__users
+    description: Clientes de DummyJSON sin datos sensibles.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments: {min_value: 150, max_value: 500}
+    columns:
+      - name: cliente_id
+        description: Identificador del cliente.
+        data_tests: [unique, not_null]
+      - name: genero
+        description: Genero informado por la fuente.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['male', 'female']}
+      - name: rango_edad
+        description: Tramo de 10 anios calculado desde la edad.
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['20-29', '30-39', '40-49']}
+  - name: stg_dummyjson__carts
+    description: Un carrito por fila, con los productos en JSON.
+    columns:
+      - name: carrito_id
+        description: Identificador del carrito.
+        data_tests: [unique, not_null]
+  - name: stg_oxr__cotizaciones
+    description: Cotizaciones de Open Exchange Rates, una fila por dia y moneda (base USD).
+    data_tests:
+      - dbt_expectations.expect_compound_columns_to_be_unique:
+          arguments: {column_list: ['fecha', 'moneda']}
+    columns:
+      - name: unidades_por_usd
+        description: Unidades de la moneda que compra 1 USD.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: {min_value: 4000, max_value: 12000, row_condition: "moneda = 'PYG'"}
