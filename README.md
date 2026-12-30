@@ -34,7 +34,7 @@ Airbyte: DummyJSON (crítico) ──► Airbyte: Open Exchange Rates (opcional) 
 |---|---|---|
 | `sync_airbyte` (DummyJSON) | Dispara la sincronización vía API pública de Airbyte (token Bearer) y espera a que termine | 1 reintento a los 60 s; timeout de 25 min; si ya hay un job corriendo (409) lo sigue en lugar de lanzar otro |
 | `sync_airbyte` (OXR) | Sincroniza las cotizaciones | Opcional: timeout de 10 min; si falla, deja un aviso y el flujo continúa con la última cotización disponible |
-| `build_dbt` | Corre `dbt build` (modelos + 30 tests) con `prefect-dbt` | Si un test falla, el flujo queda en error |
+| `build_dbt` | Corre `dbt build` (7 modelos + 24 tests) con `prefect-dbt` | Si un test falla, el flujo queda en error |
 
 Credenciales en `orquestacion/.env` (no se sube al repositorio, está en `.gitignore`).
 
